@@ -93,7 +93,7 @@ struct RocprofilerRuntimeState {
   rocprofiler_context_id_t profilingContext{};
   rocprofiler_buffer_id_t kernelBuffer{};
   rocprofiler_callback_thread_t callbackThread{};
-  rocprofiler_client_finalize_t finalizeFunc = nullptr;
+  rocprofiler_client_finalize_t finalizeFunc{nullptr};
   rocprofiler_client_id_t *clientId{nullptr};
   bool configured{false};
   bool codeObjectStarted{false};
