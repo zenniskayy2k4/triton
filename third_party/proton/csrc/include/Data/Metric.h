@@ -346,6 +346,8 @@ public:
     PreFinalTime,
     PostFinalTime,
     IsMarker,
+    IsAsync,
+    EndUnitId,
     Count,
   };
 
@@ -357,7 +359,8 @@ public:
               uint64_t processorId, uint64_t unitId, uint64_t deviceId,
               uint64_t deviceType, uint64_t timeShiftCost, uint64_t initTime,
               uint64_t preFinalTime, uint64_t postFinalTime,
-              bool isMarker = false)
+              bool isMarker = false, bool isAsync = false,
+              uint64_t endUnitId = 0)
       : CycleMetric() {
     this->values[StartCycle] = startCycle;
     this->values[EndCycle] = endCycle;
@@ -375,6 +378,8 @@ public:
     this->values[PreFinalTime] = preFinalTime;
     this->values[PostFinalTime] = postFinalTime;
     this->values[IsMarker] = static_cast<uint64_t>(isMarker);
+    this->values[IsAsync] = static_cast<uint64_t>(isAsync);
+    this->values[EndUnitId] = endUnitId;
   }
 
   const std::string &getName() const override { return name; }
@@ -395,16 +400,17 @@ public:
 
 private:
   const static inline bool PROPERTY[CycleMetricKind::Count] = {
-      false, false, false, false, true,  true,  true,  true,
-      true,  true,  true,  true,  false, false, false, true};
+      false, false, false, false, true,  true,  true, true, true,
+      true,  true,  true,  false, false, false, true, true, true};
   const static inline bool EXCLUSIVE[CycleMetricKind::Count] = {
-      false, false, true, true, true,  true,  true,  true,
-      true,  true,  true, true, false, false, false, true};
+      false, false, true, true,  true,  true,  true, true, true,
+      true,  true,  true, false, false, false, true, true, true};
   static constexpr std::string_view VALUE_NAMES[CycleMetricKind::Count] = {
       "start_cycle", "end_cycle",      "cycles",          "normalized_cycles",
       "kernel_id",   "kernel_name",    "block_id",        "processor_id",
       "unit_id",     "device_id",      "device_type",     "time_shift_cost",
-      "init_time",   "pre_final_time", "post_final_time", "is_marker"};
+      "init_time",   "pre_final_time", "post_final_time", "is_marker",
+      "is_async",    "end_unit_id"};
   const static inline std::string name = "CycleMetric";
 };
 
