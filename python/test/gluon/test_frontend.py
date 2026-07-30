@@ -2326,7 +2326,7 @@ def test_tensor_reshape():
     layout: ttgl.constexpr = ttgl.BlockedLayout([2], [32], [4], [0])
     a = ttgl.full([256], 1, ttgl.int32, layout)
     # CHECK: tt.reshape {{.*}} : tensor<256xi32, [[BLOCKED]]> -> tensor<8x4x8xi32, [[BLOCKED1]]>
-    v = a.reshape([8, 4, 8])
+    v = a.reshape([8, 4, 8], can_reorder=True)
     expect_layout: ttgl.constexpr = ttgl.BlockedLayout([1, 1, 2], [2, 4, 4], [4, 1, 1], [2, 1, 0])
     ttgl.static_assert(v.type.layout == expect_layout)
 

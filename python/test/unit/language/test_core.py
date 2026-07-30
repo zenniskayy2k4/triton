@@ -5190,13 +5190,14 @@ reshape_list = [((64, ), (8, 8)), ((2, 32), (16, 4)), ((512, ), (2, 2, 2, 2, 2, 
 
 @pytest.mark.interpreter
 @pytest.mark.parametrize("formats", reshape_list)
-def test_reshape(formats, device):
+@pytest.mark.parametrize("can_reorder", [False, True])
+def test_reshape(formats, can_reorder, device):
     in_format, out_format = formats
 
     @triton.jit
-    def kernel(Z, X, out_tuple: tl.constexpr):
+    def kernel(Z, X, out_tuple: tl.constexpr, CAN_REORDER: tl.constexpr):
         x = tl.load(X_PTR_EXPR)
-        z = tl.reshape(x, out_tuple)
+        z = tl.reshape(x, out_tuple, can_reorder=CAN_REORDER)
         tl.store(Z_PTR_EXPR, z)
 
     def generate_kernel(shape_x, shape_z):
@@ -5211,7 +5212,7 @@ def test_reshape(formats, device):
     x_tri = to_triton(x, device=device)
     patched_kernel = generate_kernel(in_format, out_format)
     z_tri = to_triton(np.empty(out_format, dtype=np.int32), device=device)
-    patched_kernel[(1, )](z_tri, x_tri, out_format)
+    patched_kernel[(1, )](z_tri, x_tri, out_format, can_reorder)
     np.testing.assert_equal(z, to_numpy(z_tri))
 
 

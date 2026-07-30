@@ -2082,8 +2082,6 @@ def split(a, _semantic=None, _generator=None) -> tuple[tensor, tensor]:
 def view(input, *shape, _semantic=None):
     """
     Returns a tensor with the same elements as `input` but a different shape.
-    The order of the elements may not be preserved.
-
     :param input: The input tensor.
     :type input: Block
     :param shape: The desired shape.
@@ -2094,7 +2092,7 @@ def view(input, *shape, _semantic=None):
         view(x, (32, 32))
         view(x, 32, 32)
     """
-    warn("view is deprecated, please use reshape with can_reorder being true.")
+    warn("view is deprecated, please use reshape.")
     shape = _shape_check_impl(_unwrap_iterable(shape))
     return _semantic.reshape(input, shape, can_reorder=True)
 
@@ -2118,6 +2116,7 @@ def reshape(input, *shape, can_reorder=False, _semantic=None, _generator=None):
     :param input: The input tensor.
     :type input: Block
     :param shape: The new shape.
+    :param can_reorder: Accepted for backward compatibility and ignored.
 
     :code:`shape` can be passed as a tuple or as individual parameters: ::
 

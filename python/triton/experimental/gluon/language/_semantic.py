@@ -217,7 +217,6 @@ class GluonSemantic(TritonSemantic[TensorTy]):
         return super().arange(start, end, ret_ty=ret_ty)
 
     def reshape(self, input: TensorTy, dst_shape: List[int], can_reorder: bool):
-        _check(not can_reorder, lambda: "can_reorder is not supported in gluon")
         value = super().reshape(input, dst_shape, can_reorder)
         return self._wrap_tensor_infer_layout(value)
 
