@@ -230,10 +230,15 @@ public:
 
   struct MemoryAccess {
     Value value;
-    bool isWrite;
+    bool isWrite = false;
+    bool isRead = false;
   };
 
   static llvm::SmallVector<MemoryAccess> getMemoryAccesses(Operation *op);
+
+  const RegionInfo &getRegionInfo(Value value) {
+    return getLatticeElement(value)->getValue();
+  }
 
   uint32_t getOperationId(Operation *operation) const {
     return operationInterner.idFor(operation);

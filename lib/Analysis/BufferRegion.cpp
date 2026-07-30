@@ -649,7 +649,8 @@ BufferRegionAnalysis::getMemoryAccesses(Operation *op) {
   memoryEffects.getEffects(effects);
   for (const MemoryEffects::EffectInstance &effect : effects) {
     bool isWrite = isa<MemoryEffects::Write>(effect.getEffect());
-    if (!isWrite && !isa<MemoryEffects::Read>(effect.getEffect()))
+    bool isRead = isa<MemoryEffects::Read>(effect.getEffect());
+    if (!isWrite && !isRead)
       continue;
     if (effect.getResource() != ttg::SharedMemory::get() &&
         effect.getResource() != ttng::TensorMemory::get())
@@ -661,9 +662,11 @@ BufferRegionAnalysis::getMemoryAccesses(Operation *op) {
       return access.value == value;
     });
     if (existing == accesses.end())
-      accesses.push_back({value, isWrite});
-    else
+      accesses.push_back({value, isWrite, isRead});
+    else {
       existing->isWrite |= isWrite;
+      existing->isRead |= isRead;
+    }
   }
   return accesses;
 }
